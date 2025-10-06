@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nik-Hesabi</title>
+    <style>
+        /* CSS for dark/light mode & responsive design */
+        :root {
+            --bg: #f5f5f5;
+            --text: #333;
+            --card-bg: #fff;
+            --accent: #007bff;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg: #2b2b2b;
+            --text: #e0e0e0;
+            --card-bg: #3a3a3a;
+            --accent: #4da3ff;
+            --shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .login-card, .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        .login-form h2, .dashboard-header h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: var(--accent);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover { background: #0056b3; }
+        [data-theme="dark"] .btn:hover { background: #3395ff; }
+        .balance-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .balance-card {
+            flex: 1;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .balance-card h3 { margin: 0 0 5px; }
+        .balance-card p { font-size: 24px; font-weight: bold; }
+        .actions { display: grid; gap: 10px; }
+        .action-btn {
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .action-btn.spend { background: #dc3545; }
+        .action-btn.get { background: #28a745; }
+        .action-btn.report { background: #17a2b8; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .notification.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="login-card">
+            <h2>Nik-Hesabi Login</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Username:</label>
+                    <input type="text" id="username" value="Nik_Najeem" required>
+                </div>
+                <div class="input-group">
+                    <label>Password:</label>
+                    <input type="password" id="password" value="afghanwashere" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+
+        <!-- Dashboard Section (hidden initially) -->
+        <div id="dashboardSection" class="dashboard-card" style="display:none;">
+            <div class="dashboard-header">
+                <h2>Your Finances</h2>
+            </div>
+            <div class="balance-section">
+                <div class="balance-card">
+                    <h3>Remaining Balance</h3>
+                    <p id="balance">0.00</p>
+                </div>
+                <div class="balance-card">
+                    <h3>Spent Money</h3>
+                    <p id="spent">0.00</p>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="action-btn spend" onclick="showModal('spendModal')">Did you spend, Najeem?</button>
+                <button class="action-btn get" onclick="showModal('getModal')">Did you get money, Najeem?</button>
+                <button class="action-btn report" onclick="showReport()">Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+    <!-- Modals -->
+    <div id="spendModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>How much did you spend?</h3>
+                <button class="close-btn" onclick="closeModal('spendModal')">&times;</button>
+            </div>
+            <input type="number" id="spendAmount" placeholder="Enter amount" step="0.01" required>
+            <button class="btn" onclick="nextStep('spend')">Next</button>
+        </div>
+    </div>
+
+    <div id="spendCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>What did you spend the money on?</h3>
+                <button class="close-btn" onclick="closeModal('spendCategoryModal')">&times;</button>
+            </div>
+            <input type="text" id="spendCategory" placeholder="Enter category" required>
+            <button class="btn" onclick="confirmTransaction('spend')">Confirm & Save</button>
+        </div>
+    </div>
+
+    <div id="getModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>How much did you get?</h3>
+                <button class="close-btn" onclick="closeModal('getModal')">&times;</button>
+            </div>
+            <input type="number" id="getAmount" placeholder="Enter amount" step="0.01" required>
+            <button class="btn" onclick="nextStep('get')">Next</button>
+        </div>
+    </div>
+
+    <div id="getSourceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Where did you get it from?</h3>
+                <button class="close-btn" onclick="closeModal('getSourceModal')">&times;</button>
+            </div>
+            <input type="text" id="getSource" placeholder="Enter source" required>
+            <button class="btn" onclick="confirmTransaction('get')">Confirm & Save</button>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Transaction Report</h3>
+                <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
+            </div>
+            <div id="reportContent"></div>
+            <button class="btn" onclick="exportPDF()">Export as PDF</button>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- JS Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Main JS -->
+    <script>
+        // Global state
+        let balance = 0;
+        let spent = 0;
+        let transactions = [];
+        const username = "Nik_Najeem";
+        const password = "afghanwashere";
+
+        // Load data from localStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            balance = parseFloat(localStorage.getItem('balance')) || 0;
+            spent = parseFloat(localStorage.getItem('spent')) || 0;
+            transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            
+            updateDashboard();
+            setNotifications();
+        });
+
+        // Login handler
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            if (user === username && pass === password) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                showNotification('Login successful!', 3000);
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Modal handlers
+        function showModal(modalId) { document.getElementById(modalId).style.display = 'block'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+        // Transaction flow
+        function nextStep(type) {
+            const amount = document.getElementById(`${type}Amount`).value;
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            closeModal(`${type}Modal`);
+            if (type === 'spend') showModal('spendCategoryModal');
+            else showModal('getSourceModal');
+        }
+
+        function confirmTransaction(type) {
+            const amount = parseFloat(document.getElementById(`${type}Amount`).value);
+            const detail = document.getElementById(type === 'spend' ? 'spendCategory' : 'getSource').value;
+            if (!detail) {
+                alert('Please enter a category/source');
+                return;
+            }
+
+            if (type === 'spend') {
+                balance -= amount;
+                spent += amount;
+                transactions.push({ type: 'spend', amount, category: detail, date: new Date() });
+            } else {
+                balance += amount;
+                transactions.push({ type: 'get', amount, source: detail, date: new Date() });
+            }
+
+            saveData();
+            updateDashboard();
+            closeModal(type === 'spend' ? 'spendCategoryModal' : 'getSourceModal');
+            showNotification(`${type === 'spend' ? 'Spent' : 'Received'}: $${amount.toFixed(2)}`, 3000);
+        }
+
+        // Dashboard update
+        function updateDashboard() {
+            document.getElementById('balance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('spent').textContent = `$${spent.toFixed(2)}`;
+        }
+
+        // Save to localStorage
+        function saveData() {
+            localStorage.setItem('balance', balance.toString());
+            localStorage.setItem('spent', spent.toString());
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // Report generation
+        function showReport() {
+            const content = document.getElementById('reportContent');
+            content.innerHTML = transactions.map((tx, i) => `
+                <div style="border-bottom:1px solid #ccc; padding:10px 0;">
+                    <strong>${i+1}. ${tx.type === 'spend' ? 'Spent' : 'Received'}:</strong> $${tx.amount.toFixed(2)}
+                    <br><small>${tx.date.toLocaleString()} | ${tx.type === 'spend' ? `Category: ${tx.category}` : `Source: ${tx.source}`}</small>
+                </div>
+            `).join('');
+            showModal('reportModal');
+        }
+
+        // PDF export
+        function exportPDF() {
+            const element = document.getElementById('reportContent');
+            const opt = {
+                margin: 0.5,
+                filename: `Nik-Hesabi-Report-${new Date().toISOString().slice(0,10)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save();
+            showNotification('PDF exported!', 3000);
+        }
+
+        // Notifications
+        function showNotification(message, duration) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), duration);
+        }
+
+        function setNotifications() {
+            // Weekly notification (every Monday at 9 AM)
+            const now = new Date();
+            const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            if (weekFromNow.getDay() === 1 && weekFromNow.getHours() === 9) {
+                showNotification('Weekly reminder: Check your balance!', 10000);
+            }
+
+            // Monthly notification (first day of month at 8 AM)
+            const monthFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+            if (monthFromNow.getDate() === 1 && monthFromNow.getHours() === 8) {
+                showNotification('Monthly report: New month started!', 10000);
+            }
+        }
+    </script>
+</body>
+</html>
